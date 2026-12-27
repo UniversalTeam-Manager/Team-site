@@ -507,7 +507,31 @@
         b.textContent = item;
         b.className = 'rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-neutral-200 hover:bg-white hover:text-black transition';
         b.addEventListener('click', () => {
-          offerInput.value = offerInput.value ? offerInput.value + ' + ' + item : item;
+          const current = offerInput.value.trim();
+          if (!current) {
+            offerInput.value = item;
+          } else {
+            const parts = current.split(/\s*\+\s*/).filter(Boolean);
+            let found = false;
+            const itemLower = item.toLowerCase();
+            const updatedParts = parts.map((part) => {
+              const trimmed = part.trim();
+              const match = trimmed.match(/^(\d+)\s+(.+)$/);
+              if (match && match[2].trim().toLowerCase() === itemLower) {
+                found = true;
+                return (parseInt(match[1], 10) + 1) + ' ' + match[2].trim();
+              }
+              if (trimmed.toLowerCase() === itemLower) {
+                found = true;
+                return '2 ' + trimmed;
+              }
+              return trimmed;
+            });
+            if (!found) {
+              updatedParts.push(item);
+            }
+            offerInput.value = updatedParts.join(' + ');
+          }
           updateSummary();
         });
         quickPicks.appendChild(b);
